@@ -1,17 +1,22 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { getSitemapEntries } from "@/lib/data";
-import { buildCanonicalUrl } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
 
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://parch-novels.vercel.app"
+  )
+    .trim()
+    .replace(/\/+$/, "");
+
   const { books, chapters } = await getSitemapEntries();
 
   const entries: MetadataRoute.Sitemap = [
     {
-      url: buildCanonicalUrl("/"),
+      url: baseUrl,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1,
@@ -20,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const book of books) {
     entries.push({
-      url: buildCanonicalUrl(`/books/${book.slug}`),
+      url: `${baseUrl}/books/${book.slug}`,
       lastModified: new Date(book.created_at),
       changeFrequency: "daily",
       priority: 0.9,
@@ -29,9 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const chapter of chapters) {
     entries.push({
-      url: buildCanonicalUrl(
-        `/books/${chapter.slug}/${chapter.chapter_number}`
-      ),
+      url: `${baseUrl}/books/${chapter.slug}/${chapter.chapter_number}`,
       lastModified: new Date(chapter.created_at),
       changeFrequency: "weekly",
       priority: 0.8,

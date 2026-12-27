@@ -29,12 +29,6 @@ export function SiteFooter() {
           >
             Latest Chapters
           </Link>
-          <Link
-            href="/sitemap.xml"
-            className="transition hover:text-[var(--ink)]"
-          >
-            Sitemap
-          </Link>
         </nav>
       </div>
     </footer>
